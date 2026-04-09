@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id          String   @id @default(cuid())
+  clerkId     String   @unique
+  firstName   String   @default("")
+  lastName    String   @default("")
+  email       String   @default("")
+  phone       String   @default("")
+  location    String   @default("")
+  linkedIn    String   @default("")
+  github      String   @default("")
+  portfolio   String   @default("")
+  summary     String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  education    Education[]
+  experience   Experience[]
+  skills       Skill[]
+  projects     Project[]
+  resumes      Resume[]
+  coverLetters CoverLetter[]
+  applications JobApplication[]
+}
+
+model Education {
+  id          String   @id @default(cuid())
+  userId      String
+  institution String
+  degree      String
+  field       String
+  gpa         String   @default("")
+  startDate   String
+  endDate     String   @default("")
+  description String   @default("")
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Experience {
+  id           String   @id @default(cuid())
+  userId       String
+  company      String
+  title        String
+  location     String   @default("")
+  startDate    String
+  endDate      String   @default("")
+  current      Boolean  @default(false)
+  bulletPoints String   @default("") // JSON array stored as string
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  category    String   @default("technical") // technical, soft, tool, certification
+  proficiency Int      @default(3) // 1-5
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String
+  description  String   @default("")
+  technologies String   @default("") // comma-separated
+  link         String   @default("")
+  github       String   @default("")
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Resume {
+  id             String   @id @default(cuid())
+  userId         String
+  title          String
+  content        String   @default("") // JSON content of the resume
+  jobDescription String   @default("")
+  matchScore     Float    @default(0)
+  template       String   @default("professional")
+  createdAt      DateTime @default(now())
+
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications JobApplication[]
+}
+
+model CoverLetter {
+  id             String   @id @default(cuid())
+  userId         String
+  title          String
+  content        String   @default("")
+  jobDescription String   @default("")
+  tone           String   @default("professional")
+  createdAt      DateTime @default(now())
+
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications JobApplication[]
+}
+
+model JobApplication {
+  id             String   @id @default(cuid())
+  userId         String
+  company        String
+  role           String
+  status         String   @default("saved") // saved, applied, phone_screen, interview, offer, rejected
+  jobUrl         String   @default("")
+  jobDescription String   @default("")
+  resumeId       String?
+  coverLetterId  String?
+  notes          String   @default("")
+  appliedDate    String   @default("")
+  followUpDate   String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resume      Resume?      @relation(fields: [resumeId], references: [id])
+  coverLetter CoverLetter? @relation(fields: [coverLetterId], references: [id])
+}
